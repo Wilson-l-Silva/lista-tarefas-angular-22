@@ -1,0 +1,48 @@
+<!--	lista-tarefas.html	-->
+<div class="container">
+  <h1>Minhas Tarefas</h1>
+  <!--	RESUMO	usando	os	computed()	do	service	-->
+  <!--	Repare:	não	precisamos	de	"|	async"	nem	de	subscribe.
+							Um	signal	é	lido	simplesmente	chamando-o	como	função:	tarefasService.totalPendentes()	-->
+  <p class="resumo">
+    {{ tarefasService.totalPendentes() }} pendente(s) ·
+    {{ tarefasService.totalConcluidas() }} concluída(s)
+  </p>
+  <!--	FORMULÁRIO	DE	NOVA	TAREFA	-->
+  <!--	ngModel	funciona	igual	antes,	mas	note	que	estamos	ligando
+							a	um	SIGNAL	usando	a	sintaxe	de	"model"	simplificada	-->
+  <form (ngSubmit)="adicionarTarefa()" class="form-nova-tarefa">
+    <input type="text" placeholder="Nova	tarefa..." [ngModel]="novoTitulo()" (ngModelChange)="novoTitulo.set($event)"
+      name="novaTarefa" />
+    <button type="submit">Adicionar</button>
+  </form>
+  <!--	NOVO	CONTROL	FLOW:	@if	-->
+  <!--	Antes	seria:	<p	*ngIf="tarefasService.tarefas().length	===	0">	-->
+  @if (tarefasService.tarefas().length === 0) {
+  <p class="vazio">Nenhuma tarefa ainda. Adicione a primeira acima!</p>
+  } @else {
+  <!--	NOVO	CONTROL	FLOW:	@for	-->
+  <!--	Antes	seria:	<li	*ngFor="let	tarefa	of	tarefas();	trackBy:	trackById">	-->
+  <!--	Repare	que	o	"track"	agora	é	OBRIGATÓRIO	e	vem	embutido	na	sintaxe	-->
+  <ul class="lista">
+    @for (tarefa of tarefasService.tarefas(); track tarefa.id) {
+    <li [class.concluida]="tarefa.concluida">
+      <!--	NOVO	CONTROL	FLOW:	@if	/	@else	dentro	do	@for	-->
+      @if (idEmEdicao() === tarefa.id) {
+      <!--	MODO	EDIÇÃO	-->
+      <input type="text" [ngModel]="tituloEditado()" (ngModelChange)="tituloEditado.set($event)"
+        name="edicao-{{	tarefa.id	}}" />
+      <button (click)="salvarEdicao(tarefa.id)">Salvar</button>
+      <button (click)="cancelarEdicao()">Cancelar</button>
+      } @else {
+      <!--	MODO	VISUALIZAÇÃO	-->
+      <input type="checkbox" [checked]="tarefa.concluida" (change)="tarefasService.alternarConcluida(tarefa.id)" />
+      <span>{{ tarefa.titulo }}</span>
+      <button (click)="iniciarEdicao(tarefa.id,	tarefa.titulo)">Editar</button>
+      <button (click)="tarefasService.remover(tarefa.id)">Remover</button>
+      }
+    </li>
+    }
+  </ul>
+  }
+</div>

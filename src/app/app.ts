@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
+import	{	ListaTarefas	}	from	'./lista-tarefas/lista-tarefas';
 
 @Component({
-  imports: [],
+  imports: [ListaTarefas],	//	importa	o	componente	standalone	diretamente
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
